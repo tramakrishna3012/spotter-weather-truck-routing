@@ -4,8 +4,9 @@ import type { GeoLocation, PlanRequestPayload } from '../../../shared/types/plan
 import { buildOffsetIsoTimestamp } from '../../../shared/utils/format';
 
 export const geoLocationSchema = z.object({
-  latitude: z.number().finite().min(-90).max(90),
-  longitude: z.number().finite().min(-180).max(180),
+  // Zod 4 numbers reject Infinity/NaN by default, so .finite() is no longer needed.
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
   label: z.string().trim().min(1, 'Select a recognized place from the list.'),
   subtitle: z.string().nullable().optional(),
   place_id: z.string().nullable().optional(),
@@ -36,7 +37,7 @@ export const tripFormSchema = z
   .superRefine((data, ctx) => {
     if (!data.origin) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['origin'],
         message: 'Select a recognized origin from the suggestions.',
       });
@@ -44,7 +45,7 @@ export const tripFormSchema = z
 
     if (!data.destination) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['destination'],
         message: 'Select a recognized destination from the suggestions.',
       });
@@ -57,7 +58,7 @@ export const tripFormSchema = z
       Math.abs(data.origin.longitude - data.destination.longitude) < 1e-4
     ) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['destination'],
         message: 'Destination must be a different location from origin.',
       });
@@ -66,7 +67,7 @@ export const tripFormSchema = z
     const departureIso = buildOffsetIsoTimestamp(data.departureDate, data.departureTime);
     if (!departureIso) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['departureDate'],
         message: 'Enter a valid departure date and time.',
       });
@@ -76,13 +77,13 @@ export const tripFormSchema = z
     const parsedWeight = Number(normalizedWeight);
     if (!Number.isFinite(parsedWeight) || parsedWeight < 0) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['loadWeightInput'],
         message: 'Load weight must be a non-negative number in lb.',
       });
     } else if (parsedWeight > 200_000) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['loadWeightInput'],
         message: 'Load weight exceeds maximum supported input (200,000 lb).',
       });
