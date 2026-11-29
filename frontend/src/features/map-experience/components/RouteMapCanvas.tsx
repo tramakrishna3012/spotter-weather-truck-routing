@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
-import maplibregl, { type GeoJSONSource, type Map as MapLibreMap } from 'maplibre-gl';
+// maplibre-gl v6 ships named ESM exports only (no default export).
+import * as maplibregl from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import { Cloud, Compass, Crosshair, MapPin, Minus, Plus } from 'lucide-react';
 import { ENV } from '../../../shared/config/env';
 import { getRiskTheme } from '../../../shared/design-tokens/riskTheme';
